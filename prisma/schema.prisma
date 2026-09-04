@@ -1,0 +1,639 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Status {
+  PENDING
+  CONTACTED
+  COMPLETED
+  REJECTED
+}
+
+enum MessageFormStatus {
+  UNREAD
+  READ
+}
+
+enum HomeServicesSource {
+  LEGAL
+  CONSULTING
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  password String
+  name     String?
+  role     Role    @default(USER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// home
+model headerHome {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  contentAr String
+  contentEn String
+  descAr    String
+  descEn    String
+  img       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AboutFeature {
+  id Int @id @default(autoincrement())
+
+  icon        String
+  titleAr     String
+  titleEn     String    @unique
+  descAr      String
+  descEn      String
+  aboutHomeId Int
+  aboutHome   AboutHome @relation(fields: [aboutHomeId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model AboutHome {
+  id           Int            @id @default(autoincrement())
+  titleAr      String
+  titleEn      String
+  descAr       String
+  descEn       String
+  features     AboutFeature[]
+  numOfSuccess Int
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model PlansFeatures {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  plansId   Int
+  plans     Plans    @relation(fields: [plansId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Plans {
+  id           Int             @id @default(autoincrement())
+  monthlyprice Float
+  yearlyprice  Float
+  descAr       String
+  descEn       String
+  features     PlansFeatures[]
+  tagAr        String
+  tagEn        String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
+model homeAdsFeatures {
+  id        Int      @id @default(autoincrement())
+  count     Int
+  titleAr   String
+  titleEn   String
+  homeAdsId Int
+  HomeAds   homeAds  @relation(fields: [homeAdsId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model homeAds {
+  id        Int               @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  features  homeAdsFeatures[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model ServicesIntroduced {
+  id        Int      @id @default(autoincrement())
+  icon      String
+  img       String
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HomeServicesSettings {
+  id        Int                @id @default(autoincrement())
+  source    HomeServicesSource @default(LEGAL)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model Category {
+  id Int @id @default(autoincrement())
+
+  titleAr String
+  titleEn String
+
+  slug      String   @unique
+  img       String
+  blogs     Blog[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  content   String
+  blogId    Int
+  blog      Blog     @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Blog {
+  id Int @id @default(autoincrement())
+
+  img      String
+  location String
+
+  titleAr String
+  titleEn String
+
+  descAr    String
+  descEn    String
+  contentAr String? @db.Text
+  contentEn String? @db.Text
+  slug      String  @unique
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  comments Comment[]
+
+  createdBy   String
+  readTime    String
+  seo         Seo?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AdvertsMent {
+  id      Int    @id @default(autoincrement())
+  titleAr String
+  titleEn String
+  img     String
+}
+
+model payments {
+  id  Int    @id @default(autoincrement())
+  img String
+}
+
+// About 
+model headerAbout {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AboutAbout {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  counter   Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VisionMission {
+  id Int @id @default(autoincrement())
+
+  visionTitleAr String
+  visionTitleEn String
+
+  visionDescAr String
+  visionDescEn String
+
+  visionImg String
+
+  missionTitleAr String
+  missionTitleEn String
+
+  missionDescAr String
+  missionDescEn String
+
+  missionImg String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model aboutAdsFeatures {
+  id         Int      @id @default(autoincrement())
+  count      Int
+  titleAr    String
+  titleEn    String
+  aboutAdsId Int
+  aboutAds   aboutAds @relation(fields: [aboutAdsId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model aboutAds {
+  id        Int                @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  features  aboutAdsFeatures[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model whychoiceFeatures {
+  id          Int       @id @default(autoincrement())
+  icon        String
+  titleAr     String
+  titleEn     String
+  descAr      String
+  descEn      String
+  whychoiceId Int
+  whychoice   whychoice @relation(fields: [whychoiceId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model whychoice {
+  id        Int                 @id @default(autoincrement())
+  features  whychoiceFeatures[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+// legal-services
+model headerServices {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model legalServicesFeatures {
+  id              Int           @id @default(autoincrement())
+  icon            String
+  titleAr         String
+  titleEn         String
+  descAr          String
+  descEn          String
+  legalServicesId Int
+  legalServices   legalServices @relation(fields: [legalServicesId], references: [id])
+}
+
+model legalServicesconditions {
+  id              Int           @id @default(autoincrement())
+  lineAr          String
+  lineEn          String
+  legalServicesId Int
+  legalServices   legalServices @relation(fields: [legalServicesId], references: [id])
+}
+
+model legalServicesQuestions {
+  id              Int           @id @default(autoincrement())
+  QuestionAr      String
+  QuestionEn      String
+  answerAr        String
+  answerEn        String
+  legalServicesId Int
+  legalServices   legalServices @relation(fields: [legalServicesId], references: [id])
+  sortOrder       Int           @default(0)
+}
+
+model legalServices {
+  id          Int                       @id @default(autoincrement())
+  slug        String                    @unique
+  icon        String
+  titleAr     String
+  titleEn     String
+  descAr      String
+  descEn      String
+  features    legalServicesFeatures[]
+  conditions  legalServicesconditions[]
+  price       String
+  time        String
+  Questions   legalServicesQuestions[]
+  img         String?
+  isPublished Boolean                   @default(true)
+  seo         Seo?
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+}
+
+// consultingServices
+model headerConsultingServices {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model consultingServicesFeatures {
+  id                   Int                @id @default(autoincrement())
+  icon                 String
+  titleAr              String
+  titleEn              String
+  descAr               String
+  descEn               String
+  consultingServicesId Int
+  consultingServices   consultingServices @relation(fields: [consultingServicesId], references: [id])
+}
+
+model consultingServicesconditions {
+  id                   Int                @id @default(autoincrement())
+  lineAr               String
+  lineEn               String
+  consultingServicesId Int
+  consultingServices   consultingServices @relation(fields: [consultingServicesId], references: [id])
+}
+
+model consultingServicesQuestions {
+  id                   Int                @id @default(autoincrement())
+  QuestionAr           String
+  QuestionEn           String
+  answerAr             String
+  answerEn             String
+  consultingServicesId Int
+  sortOrder            Int                @default(0)
+  consultingServices   consultingServices @relation(fields: [consultingServicesId], references: [id])
+}
+
+model consultingServicesCategory {
+  id          Int                  @id @default(autoincrement())
+  slug        String               @unique
+  icon        String
+  titleAr     String
+  titleEn     String
+  descAr      String
+  descEn      String
+  seo         Seo?                 @relation(fields: [seoId], references: [id])
+  services    consultingServices[]
+  isPublished Boolean              @default(true)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  seoId       Int?
+}
+
+model consultingServices {
+  id         Int                            @id @default(autoincrement())
+  slug       String                         @unique
+  icon       String
+  titleAr    String
+  titleEn    String
+  descAr     String
+  descEn     String
+  features   consultingServicesFeatures[]
+  conditions consultingServicesconditions[]
+  price      String
+  time       String
+  Questions  consultingServicesQuestions[]
+  img        String?
+
+  isPublished                  Boolean                     @default(true)
+  seo                          Seo?
+  createdAt                    DateTime                    @default(now())
+  updatedAt                    DateTime                    @updatedAt
+  consultingServicesCategory   consultingServicesCategory? @relation(fields: [consultingServicesCategoryId], references: [id])
+  consultingServicesCategoryId Int?
+}
+
+// offers
+model headeroffers {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model offers {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  img       String
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  seo       Seo?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// book 
+model ConsultationRequest {
+  id Int @id @default(autoincrement())
+
+  fullName    String
+  companyName String?
+
+  email String
+  phone String
+
+  contactMethod String?
+  preferredTime String?
+
+  serviceSlug String
+
+  note      String?
+  status    Status   @default(PENDING)
+  createdAt DateTime @default(now())
+}
+
+// Blogs
+model headerBlogs {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// parteners
+model partenerLogos {
+  id  Int    @id @default(autoincrement())
+  img String
+}
+
+// contact
+model headercontact {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  descAr    String
+  descEn    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model contactInfo {
+  id        Int      @id @default(autoincrement())
+  whatsApp  String
+  phone     String
+  email     String
+  location  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactForm {
+  id        Int               @id @default(autoincrement())
+  name      String
+  email     String
+  topic     String
+  message   String
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  status    MessageFormStatus @default(UNREAD)
+}
+
+// footer 
+model FastLink {
+  id        Int      @id @default(autoincrement())
+  titleAr   String
+  titleEn   String
+  url       String
+  fotterId  Int
+  fotter    fotter   @relation(fields: [fotterId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Social {
+  id        Int      @id @default(autoincrement())
+  icon      String
+  url       String
+  fotterId  Int
+  fotter    fotter   @relation(fields: [fotterId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model fotter {
+  id        Int        @id @default(autoincrement())
+  logo      String
+  titleAr   String
+  titleEn   String
+  FastLink  FastLink[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  socials   Social[]
+}
+
+model TermsSection {
+  id Int @id @default(autoincrement())
+
+  titleAr String
+  titleEn String
+
+  order Int @default(0)
+
+  items TermsItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TermsItem {
+  id Int @id @default(autoincrement())
+
+  contentAr String
+  contentEn String
+
+  sectionId Int
+  section   TermsSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Seo {
+  id Int @id @default(autoincrement())
+
+  titleAr String?
+  titleEn String?
+
+  descriptionAr String? @db.Text
+  descriptionEn String? @db.Text
+
+  keywordsAr String? @db.Text
+  keywordsEn String? @db.Text
+
+  canonicalUrl String?
+  ogImage      String?
+  schemaMarkup String? @db.Text
+  headCode     String? @db.Text
+  bodyCode     String? @db.Text
+
+  pageName String? @unique
+
+  blogId Int?  @unique
+  blog   Blog? @relation(fields: [blogId], references: [id])
+
+  legalServiceId               Int?                         @unique
+  legalService                 legalServices?               @relation(fields: [legalServiceId], references: [id])
+  focusKeywordAr               String?
+  focusKeywordEn               String?
+  consultingServiceId          Int?                         @unique
+  consultingService            consultingServices?          @relation(fields: [consultingServiceId], references: [id])
+  offerId                      Int?                         @unique
+  offer                        offers?                      @relation(fields: [offerId], references: [id])
+  indexable                    Boolean                      @default(true)
+  createdAt                    DateTime                     @default(now())
+  updatedAt                    DateTime                     @updatedAt
+  consultingServicesCategories consultingServicesCategory[]
+}
+
+model RedirectRule {
+  id Int @id @default(autoincrement())
+
+  sourcePath String @unique
+  targetUrl  String
+
+  statusCode Int     @default(302)
+  isActive   Boolean @default(true)
+  notes      String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive])
+}
